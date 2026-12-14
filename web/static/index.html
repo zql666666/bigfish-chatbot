@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大肥鱼 控制台</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2128; --border:#30363d;
+    --text:#e6edf3; --dim:#8b949e; --accent:#58a6ff; --green:#3fb950;
+    --yellow:#d29922; --red:#f85149; --purple:#bc8cff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px; line-height:1.6;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--border);
+    flex-wrap:wrap;gap:12px;
+  }
+  h1{font-size:20px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .sub{color:var(--dim);font-size:12px;margin-top:2px}
+  .statusbar{display:flex;gap:16px;font-size:12px;color:var(--dim);flex-wrap:wrap}
+  .statusbar b{color:var(--text);font-weight:500}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
+  .dot.on{background:var(--green);box-shadow:0 0 6px var(--green)}
+  .dot.off{background:var(--red)}
+
+  nav{display:flex;gap:4px;margin-bottom:20px;flex-wrap:wrap}
+  nav button{
+    background:transparent;border:1px solid transparent;color:var(--dim);
+    padding:7px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit;
+    transition:.15s;
+  }
+  nav button:hover{color:var(--text);background:var(--panel)}
+  nav button.active{background:var(--panel2);color:var(--text);border-color:var(--border)}
+
+  .tab{display:none}
+  .tab.active{display:block}
+
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:16px}
+  .card h2{font-size:14px;font-weight:600;margin-bottom:12px;display:flex;
+    align-items:center;justify-content:space-between;gap:10px}
+  .card h2 .hint{font-weight:400;color:var(--dim);font-size:12px}
+
+  label{display:block;font-size:12px;color:var(--dim);margin:10px 0 4px}
+  input[type=text],input[type=number],textarea,select{
+    width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);
+    padding:7px 10px;border-radius:6px;font-size:13px;font-family:inherit;
+  }
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+  textarea{resize:vertical;min-height:70px;line-height:1.5}
+
+  button.act{
+    background:var(--accent);color:#fff;border:none;padding:7px 14px;border-radius:6px;
+    cursor:pointer;font-size:13px;font-family:inherit;font-weight:500;
+  }
+  button.act:hover{filter:brightness(1.1)}
+  button.act.ghost{background:transparent;color:var(--dim);border:1px solid var(--border)}
+  button.act.ghost:hover{color:var(--text);border-color:var(--dim)}
+  button.act.danger{background:var(--red)}
+  button.act.sm{padding:4px 9px;font-size:12px}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;color:var(--dim);font-weight:500;font-size:12px;
+    padding:7px 8px;border-bottom:1px solid var(--border)}
+  td{padding:7px 8px;border-bottom:1px solid #21262d;vertical-align:top}
+  tr:hover td{background:#1a1f26}
+  .scroll{max-height:440px;overflow-y:auto}
+  .scroll::-webkit-scrollbar{width:8px}
+  .scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+  .empty{color:var(--dim);text-align:center;padding:30px;font-size:13px}
+
+  .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;
+    border:1px solid var(--border);color:var(--dim)}
+  .tag.g{color:var(--green);border-color:#1f6f2f}
+  .tag.b{color:var(--accent);border-color:#1f4b7a}
+  .tag.p{color:var(--purple);border-color:#5a3d8a}
+  .tag.y{color:var(--yellow);border-color:#7a5c12}
+  .tag.r{color:var(--red);border-color:#8a2a26}
+
+  .bar{height:5px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;background:var(--green);border-radius:3px}
+  .msg{padding:9px 11px;border-radius:6px;margin-bottom:8px;font-size:13px}
+  .msg.ok{background:#12261a;border:1px solid #1f6f2f;color:#7ee787}
+  .msg.err{background:#2a1214;border:1px solid #8a2a26;color:#ff9492}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .row.end{justify-content:flex-end}
+  .muted{color:var(--dim);font-size:12px}
+  .num{font-variant-numeric:tabular-nums}
+  a{color:var(--accent)}
+  code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:12px}
+  .field-desc{font-size:11px;color:#6e7681;margin-top:3px}
+  .stk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+  .stk-item{background:var(--panel2);border:1px solid var(--border);border-radius:6px;
+    padding:6px;cursor:pointer;transition:.15s;text-align:center}
+  .stk-item:hover{border-color:var(--accent)}
+  .stk-item.sel{border-color:var(--accent);background:#1a2a3d}
+  .stk-item img{width:100%;height:64px;object-fit:contain;border-radius:4px;background:#0d1117}
+  .stk-item .t{font-size:10px;color:var(--dim);margin-top:4px;line-height:1.3;
+    max-height:26px;overflow:hidden}
+  .tag-cloud{display:flex;flex-wrap:wrap;gap:6px}
+  .tag-cloud span{cursor:pointer}
+  .tag-cloud span:hover{filter:brightness(1.3)}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;
+    align-items:center;justify-content:center;z-index:99}
+  .modal.on{display:flex}
+  .modal .box{background:var(--panel);border:1px solid var(--border);border-radius:10px;
+    padding:20px;max-width:440px;width:92%}
+  .modal img{max-width:100%;max-height:220px;border-radius:6px;background:#0d1117;display:block;margin:0 auto 12px}
+  /* ---------- 登录遮罩 ---------- */
+  #login-mask{position:fixed;inset:0;z-index:9999;background:rgba(1,4,9,.88);
+    display:none;align-items:center;justify-content:center;padding:20px}
+  #login-mask.show{display:flex}
+  .login-box{width:min(380px,100%);background:var(--panel);border:1px solid var(--border);
+    border-radius:10px;padding:26px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .login-box h2{font-size:17px;margin-bottom:6px}
+  .login-box .sub{margin-bottom:18px}
+  .login-box input{margin-bottom:12px}
+  .login-box .btn{width:100%;padding:9px;background:var(--accent);color:#0d1117;
+    border:0;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+  .login-box .btn:disabled{opacity:.55;cursor:default}
+  .login-box .err{color:var(--red);font-size:12px;min-height:18px;margin-top:8px}
+  #logout-btn{background:transparent;border:1px solid var(--border);color:var(--dim);
+    border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+  #logout-btn:hover{color:var(--text)}
+</style>
+</head>
+<body>
+<!-- 未登录时盖住整个面板；密码在服务端校验，这里只负责收输入 -->
+<div id="login-mask">
+  <div class="login-box">
+    <h2>🐟 大肥鱼控制台</h2>
+    <div class="sub">要动它的脑子，先报个暗号</div>
+    <input type="text" id="login-user" placeholder="用户名" autocomplete="username" value="admin">
+    <input type="password" id="login-pass" placeholder="密码" autocomplete="current-password">
+    <button class="btn" id="login-btn" onclick="doLogin()">进去</button>
+    <div class="err" id="login-err"></div>
+    <div class="sub" style="margin:10px 0 0;font-size:11px">
+      密码在启动日志里（首次自动生成），或由环境变量 BIGFISH_PANEL_PASSWORD 指定。
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🐟 大肥鱼 控制台</h1>
+      <div class="sub">记忆库 · 角色卡 · 热度 · 主动发言</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div class="statusbar" id="statusbar">加载中…</div>
+      <button id="logout-btn" onclick="doLogout()" style="display:none">退出登录</button>
+    </div>
+  </header>
+
+  <nav>
+    <button class="active" data-tab="overview">概览</button>
+    <button data-tab="memory">记忆库</button>
+    <button data-tab="profiles">角色卡</button>
+    <button data-tab="perms">权限</button>
+    <button data-tab="stickers">表情包</button>
+    <button data-tab="heat">热度</button>
+    <button data-tab="proactive">主动发言</button>
+    <button data-tab="models">模型</button>
+    <button data-tab="coder">写代码</button>
+  </nav>
+
+  <!-- ================= 概览 ================= -->
+  <div class="tab active" id="tab-overview">
+    <div class="grid g3" id="overview-cards"></div>
+    <div class="card" style="margin-top:14px">
+      <h2>平台连接</h2>
+      <div id="platform-list"></div>
+    </div>
+  </div>
+
+  <!-- ================= 记忆库 ================= -->
+  <div class="tab" id="tab-memory">
+    <div class="grid g3" id="memory-stats" style="margin-bottom:14px"></div>
+    <div class="grid g2">
+      <div class="card">
+        <h2>长期记忆 <span class="hint" id="facts-count"></span></h2>
+        <div class="row" style="margin-bottom:10px">
+          <input type="text" id="fact-kw" placeholder="按内容搜索…" style="flex:1">
+          <input type="text" id="fact-owner" placeholder="按用户筛选" style="width:130px">
+          <button class="act sm" onclick="loadFacts()">搜索</button>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>用户</th><th>类型</th><th>内容</th><th style="width:60px"></th></tr></thead>
+            <tbody id="facts-body"></tbody>
+          </table>
+        </div>
+        <div class="row" style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px">
+          <input type="text" id="new-fact-owner" placeholder="用户ID" style="width:120px">
+          <input type="text" id="new-fact-text" placeholder="手动记一条…" style="flex:1">
+          <button class="act sm" onclick="addFact()">记住</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>会话记录 <span class="hint">点会话名看对话</span></h2>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>会话</th><th>条数</th><th style="width:70px"></th></tr></thead>
+            <tbody id="sessions-body"></tbody>
+          </table>
+        </div>
+        <div id="session-view" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <!-- 学习能力：把握度、改错记录、学到的口头禅 -->
+    <div class="card" style="margin-top:14px">
+      <h2>学会了什么
+        <span class="hint">把握度 / 改错记录 / 口头禅　
+          <button class="act sm ghost" onclick="pruneMemory()">清理没用的记忆</button>
+        </span>
+      </h2>
+      <div class="grid g3" id="learning-stats" style="margin-bottom:12px"></div>
+      <div class="grid g2">
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px">学到的口头禅</div>
+          <div id="learning-phrases" class="scroll"></div>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px">最近的订正</div>
+          <div id="learning-corrections" class="scroll"></div>
+        </div>
+      </div>
+      <div id="learn-msg" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- ================= 角色卡 ================= -->
+  <div class="tab" id="tab-profiles">
+    <div class="card" style="margin-bottom:14px">
+      <h2>角色卡 <span class="hint">global → group → user 逐层继承，后者覆盖前者</span></h2>
+      <div class="row" style="margin-bottom:10px">
+        <select id="pf-scope" style="width:130px">
+          <option value="global">全局（默认）</option>
+          <option value="group">群</option>
+          <option value="user">用户</option>
+        </select>
+        <input type="text" id="pf-id" placeholder="群号 / 用户ID（global 留空）" style="flex:1">
+        <button class="act sm" onclick="loadCard()">载入 / 新建</button>
+      </div>
+      <div id="profile-form"></div>
+      <div class="row end" style="margin-top:14px">
+        <button class="act ghost danger" onclick="deleteCard()">删除这张卡</button>
+        <button class="act" onclick="saveCard()">保存</button>
+      </div>
+      <div id="pf-msg" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2>已生效的角色卡</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>作用域</th><th>ID</th><th>覆盖的字段</th><th>更新时间</th></tr></thead>
+          <tbody id="cards-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 权限 ================= -->
+  <div class="tab" id="tab-perms">
+    <div class="card" style="margin-bottom:14px">
+      <h2>权限等级说明</h2>
+      <p class="muted">
+        <span class="tag">guest</span> 访客 —— 只能闲聊，默认不给查询类工具<br>
+        <span class="tag b">member</span> 成员 —— 群成员/常客，能用查询类工具（查群成员、读聊天记录）<br>
+        <span class="tag y">admin</span> 管理员 —— 能用管理类操作（禁言/踢人/发公告）<br>
+        <span class="tag r">owner</span> 主人 —— 全部放行，还能改权限、看面板
+      </p>
+      <p class="muted" style="margin-top:8px">
+        判定顺序：主人名单 → 单独授权 → 角色卡里的 permission 字段 → QQ 群实际角色 → 默认等级。
+      </p>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h2>单独授权 <span class="hint">给指定用户设置等级</span></h2>
+        <div class="row" style="margin-bottom:10px">
+          <input type="text" id="perm-user" placeholder="QQ号 / 用户ID" style="flex:1">
+          <select id="perm-level" style="width:120px">
+            <option value="guest">guest</option>
+            <option value="member">member</option>
+            <option value="admin">admin</option>
+            <option value="owner">owner</option>
+          </select>
+          <button class="act sm" onclick="addPerm()">授权</button>
+        </div>
+        <input type="text" id="perm-note" placeholder="备注（可选，比如「朋友，可禁言」）" style="margin-bottom:12px">
+        <div id="perm-msg"></div>
+        <h2 style="margin-top:16px">已授权用户</h2>
+        <div class="scroll" style="max-height:260px">
+          <table>
+            <thead><tr><th>用户</th><th>等级</th><th>备注</th><th style="width:50px"></th></tr></thead>
+            <tbody id="perm-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>系统设置</h2>
+        <div id="perm-sys"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 表情包 ================= -->
+  <div class="tab" id="tab-stickers">
+    <div class="card" style="margin-bottom:14px">
+      <h2>表情包库 <span class="hint" id="sticker-stats"></span></h2>
+      <p class="muted">
+        群里出现的表情包，<b>没见过的都会按概率自动存下来</b>；每个可以打标签，
+        它发消息时会<b>根据当前情绪</b>从对应标签里随机挑一张发出去。
+      </p>
+      <div class="grid g3" style="margin-top:12px">
+        <div>
+          <label>自动收藏概率</label>
+          <input type="number" step="0.05" min="0" max="1" id="stk-auto" placeholder="0.35">
+          <div class="field-desc">见到没见过的表情包时存下来的概率</div>
+        </div>
+        <div>
+          <label>主动发图概率</label>
+          <input type="number" step="0.05" min="0" max="1" id="stk-send" placeholder="0.12">
+          <div class="field-desc">每次回复后甩一张表情包的概率</div>
+        </div>
+        <div>
+          <label>同图不重复间隔（秒）</label>
+          <input type="number" step="30" id="stk-norepeat" placeholder="300">
+          <div class="field-desc">避免短时间内反复发同一张</div>
+        </div>
+      </div>
+      <div class="row end" style="margin-top:10px">
+        <button class="act" onclick="saveStickerCfg()">保存</button>
+      </div>
+      <div id="stk-msg" style="margin-top:8px"></div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h2>已收藏 <span class="hint">点图片可编辑标签</span></h2>
+        <div class="row" style="margin-bottom:10px">
+          <input type="text" id="stk-tag-filter" placeholder="按标签过滤…" style="flex:1">
+          <input type="text" id="stk-kw" placeholder="按描述搜索" style="width:140px">
+          <button class="act sm" onclick="loadStickers()">筛选</button>
+        </div>
+        <div id="sticker-grid" class="scroll" style="max-height:460px"></div>
+      </div>
+      <div class="card">
+        <h2>标签管理 <span class="hint">点标签过滤，双击删除</span></h2>
+        <div class="row" style="margin-bottom:10px">
+          <input type="text" id="new-tag" placeholder="新标签名" style="flex:1">
+          <button class="act sm" onclick="addTag()">添加</button>
+        </div>
+        <div id="tag-cloud" class="scroll" style="max-height:300px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 热度 ================= -->
+  <div class="tab" id="tab-heat">
+    <div class="card" style="margin-bottom:14px">
+      <h2>热度说明</h2>
+      <p class="muted">
+        群里每收到一条消息，该会话热度 +1，并按半衰期自动衰减（默认 30 分钟减半）。<br>
+        热度的归一化值（0~1）会放大「随机插话概率」—— 群越热，它话越多；群越冷，它越安静。<br>
+        热度也决定它能不能主动冒泡：低于阈值就闭嘴，避免在冷群里自言自语。
+      </p>
+    </div>
+    <div class="card">
+      <h2>各会话热度</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>会话</th><th>状态</th><th style="width:180px">热度</th><th>原始分</th><th style="width:60px"></th></tr></thead>
+          <tbody id="heat-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 主动发言 ================= -->
+  <div class="tab" id="tab-proactive">
+    <div class="grid g2">
+      <div class="card">
+        <h2>自限参数 <span class="hint">改完立刻生效</span></h2>
+        <div id="proactive-form"></div>
+        <div class="row end" style="margin-top:12px">
+          <button class="act" onclick="saveProactive()">保存参数</button>
+        </div>
+        <div id="pr-msg" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2>会话状态 <span class="hint">连发几次没人回就停</span></h2>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>会话</th><th>连发未回</th><th>冷却</th><th>状态</th><th style="width:60px"></th></tr></thead>
+            <tbody id="proactive-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- ================= 模型管理 ================= -->
+  <div class="tab" id="tab-models">
+    <div class="card" style="margin-bottom:14px">
+      <h2>切换模型 <span class="hint" id="model-active-hint"></span></h2>
+      <div class="row">
+        <select id="model-select" style="flex:1"></select>
+        <button class="act" onclick="switchModel()">切换</button>
+      </div>
+      <div id="model-msg" style="margin-top:10px"></div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h2>模型清单 <span class="hint">★=当前</span></h2>
+        <div class="row" style="margin-bottom:10px">
+          <button class="act sm" onclick="scanOllama()">扫描本机 Ollama</button>
+          <span class="muted">把本机已拉取的 Ollama 模型自动并入（不覆盖同名）</span>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>名称</th><th>模型ID</th><th>类型</th><th style="width:60px"></th></tr></thead>
+            <tbody id="model-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>添加模型</h2>
+        <label>名字（显示用，如 my-model）</label>
+        <input type="text" id="new-model-name" placeholder="my-model">
+        <label>API 地址（带 /v1 后缀）</label>
+        <input type="text" id="new-model-base" placeholder="http://localhost:11434/v1">
+        <label>模型ID</label>
+        <input type="text" id="new-model-id" placeholder="如 qwen2.5:7b">
+        <label style="display:flex;align-items:center;gap:6px">
+          <input type="checkbox" id="new-model-vision" style="width:auto"> 支持视觉
+        </label>
+        <div class="row end" style="margin-top:12px">
+          <button class="act" onclick="addModel()">添加</button>
+        </div>
+        <div id="add-model-msg" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 自主写代码 / 工作空间 ================= -->
+  <div class="tab" id="tab-coder">
+    <div class="card" style="margin-bottom:14px">
+      <h2>派活到工作空间 <span class="hint">让 AI 在沙箱里自己写代码</span></h2>
+      <label>工作空间名（@名字，不存在会自动建）</label>
+      <input type="text" id="ws-name" placeholder="如 我的小工具">
+      <label>任务描述</label>
+      <textarea id="ws-task" placeholder="写一个把 CSV 转 JSON 的 python 脚本"></textarea>
+      <div class="row end" style="margin-top:12px">
+        <button class="act" onclick="createWorkspace()">创建并开工</button>
+      </div>
+      <div class="muted" style="margin-top:8px">
+        也可以只填名字、任务留空，先建空间；真要在聊天里实时催进度，请用 QQ 里的
+        <code>!code &lt;任务&gt;</code> 指令（会回报到聊天窗口）。面板这里开工的结果会写进
+        <code>_runs/</code> 目录，点下面的工作空间名即可看日志。
+      </div>
+      <div id="ws-msg" style="margin-top:10px"></div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h2>工作空间 <span class="hint">点名字看内容</span></h2>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>名称</th><th>文件数</th><th style="width:60px"></th></tr></thead>
+            <tbody id="ws-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>工作空间内容 <span class="hint" id="ws-view-name"></span></h2>
+        <div id="ws-files"></div>
+        <h2 style="margin-top:14px">最近运行日志</h2>
+        <pre id="ws-log" style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px;max-height:300px;overflow:auto;white-space:pre-wrap;font-size:12px"></pre>
+      </div>
+    </div>
+  </div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  if (r.status === 401 && !path.startsWith('/api/auth/')) {
+    showLogin();
+    throw new Error('未登录或会话已过期');
+  }
+  if (!r.ok) {
+    const t = await r.text();
+    throw new Error(t.slice(0, 200) || r.statusText);
+  }
+  return r.json();
+}
+
+/* ---------------- 登录 ---------------- */
+let BOOTED = false;
+function showLogin() {
+  $('login-mask').classList.add('show');
+  $('logout-btn').style.display = 'none';
+  $('login-err').textContent = '';
+}
+async function doLogin() {
+  const u = $('login-user').value.trim();
+  const p = $('login-pass').value;
+  const btn = $('login-btn');
+  btn.disabled = true; $('login-err').textContent = '';
+  try {
+    const r = await fetch('/api/auth/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username:u, password:p})
+    });
+    if (!r.ok) {
+      const t = await r.text();
+      throw new Error(t.includes('不对') ? '用户名或密码不对' : t.slice(0,120));
+    }
+    $('login-pass').value = '';
+    $('login-mask').classList.remove('show');
+    $('logout-btn').style.display = 'inline-block';
+    if (!BOOTED) bootApp();
+  } catch(e) {
+    $('login-err').textContent = e.message || '登录失败';
+  } finally { btn.disabled = false; }
+}
+async function doLogout() {
+  try { await fetch('/api/auth/logout', {method:'POST'}); } catch(e) {}
+  showLogin();
+  $('statusbar').textContent = '已退出登录';
+  $('login-err').textContent = '';
+}
+$('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+$('login-user').addEventListener('keydown', e => { if (e.key === 'Enter') $('login-pass').focus(); });
+function post(path, body) {
+  return api(path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+}
+function del(path) { return api(path, {method:'DELETE'}); }
+function toast(el, msg, ok=true) {
+  el.innerHTML = `<div class="msg ${ok?'ok':'err'}">${esc(msg)}</div>`;
+  setTimeout(()=>el.innerHTML='', 3000);
+}
+
+/* ---------------- tabs ---------------- */
+document.querySelectorAll('nav button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('nav button').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    $('tab-'+b.dataset.tab).classList.add('active');
+    if (WS_REFRESH) { clearInterval(WS_REFRESH); WS_REFRESH = null; }
+    loadTab(b.dataset.tab);
+  };
+});
+let loaded = {};
+let WS_REFRESH = null;
+function loadTab(t) {
+  if (t === 'overview') loadStatus();
+  if (t === 'memory') { loadMemStats(); loadFacts(); loadSessions(); loadLearning(); }
+  if (t === 'profiles') loadCards();
+  if (t === 'perms') loadPerms();
+  if (t === 'stickers') loadStickers();
+  if (t === 'heat') loadHeat();
+  if (t === 'proactive') loadProactive();
+  if (t === 'models') loadModels();
+  if (t === 'coder') loadWorkspaces();
+}
+
+/* ---------------- 概览 ---------------- */
+async function loadStatus() {
+  try {
+    const s = await api('/api/status');
+    $('statusbar').innerHTML =
+      `<span>模型 <b>${esc(s.model)}</b></span>` +
+      `<span>可用 <b>${s.models.length}</b> 个</span>` +
+      `<span>时间 <b>${esc(s.server_time)}</b></span>`;
+    const plats = s.platforms.map(p =>
+      `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #21262d">
+         <span><span class="dot ${p.connected?'on':'off'}"></span>${esc(p.name)}
+           ${p.self_id?`<span class="muted">(${esc(p.self_id)})</span>`:''}</span>
+         <span class="muted">${p.connected?'已连接':'未连接'}</span>
+       </div>`).join('') || '<div class="empty">没有启用任何平台</div>';
+    $('platform-list').innerHTML = plats;
+    const pr = s.proactive;
+    $('overview-cards').innerHTML = `
+      <div class="card"><h2>当前模型</h2>
+        <div style="font-size:18px;font-weight:600">${esc(s.model)}</div>
+        <div class="muted">${s.models.map(m=>`<span class="tag b">${esc(m)}</span>`).join(' ')}</div>
+      </div>
+      <div class="card"><h2>主动发言</h2>
+        <div style="font-size:18px;font-weight:600">${pr.enabled?'<span class="tag g">开启</span>':'<span class="tag">关闭</span>'}</div>
+        <div class="muted">连发 ${pr.max_unanswered} 条没人回就停 · 冷却 ${pr.cooldown_minutes} 分钟</div>
+      </div>
+      <div class="card"><h2>监控群</h2>
+        <div style="font-size:18px;font-weight:600">${pr.groups.length} 个</div>
+        <div class="muted">${pr.groups.map(g=>`<span class="tag p">${esc(g)}</span>`).join(' ') || '未设置'}</div>
+      </div>`;
+  } catch(e) { $('statusbar').innerHTML = `<span style="color:var(--red)">加载失败：${esc(e.message)}</span>`; }
+}
+
+/* ---------------- 记忆库 ---------------- */
+async function loadMemStats() {
+  const s = await api('/api/memory/stats');
+  const L = s.learning || {};
+  $('memory-stats').innerHTML = `
+    <div class="card"><h2>对话消息</h2><div style="font-size:24px;font-weight:600" class="num">${s.messages}</div>
+      <div class="muted">已压成 ${L.summaries||0} 段摘要</div></div>
+    <div class="card"><h2>长期记忆</h2><div style="font-size:24px;font-weight:600" class="num">${s.facts}</div>
+      <div class="muted">平均把握 ${Number(L.avg_confidence||0).toFixed(2)}</div></div>
+    <div class="card"><h2>记住的人</h2><div style="font-size:24px;font-weight:600" class="num">${s.owners.length}</div>
+      <div class="muted">改错 ${L.corrections||0} 次 · 口头禅 ${L.phrases||0} 个</div></div>`;
+}
+async function loadFacts() {
+  const kw = encodeURIComponent($('fact-kw').value.trim());
+  const ow = encodeURIComponent($('fact-owner').value.trim());
+  const r = await api(`/api/memory/facts?keyword=${kw}&owner=${ow}`);
+  $('facts-count').textContent = `共 ${r.facts.length} 条`;
+  if (!r.facts.length) { $('facts-body').innerHTML = '<tr><td colspan="4" class="empty">还没有长期记忆</td></tr>'; return; }
+  window.FACT_TEXT = Object.fromEntries(r.facts.map(f => [f.id, f.content]));
+  $('facts-body').innerHTML = r.facts.map(f => {
+    const conf = Number(f.confidence ?? 0.6);
+    const color = conf >= 0.85 ? 'g' : (conf >= 0.6 ? '' : 'y');
+    return `
+    <tr>
+      <td class="num">${esc(f.owner)}</td>
+      <td><span class="tag">${esc(f.kind)}</span></td>
+      <td>${esc(f.content)}
+        <div class="muted" style="font-size:11px">
+          <span class="tag ${color}">把握 ${conf.toFixed(2)}</span>
+          ${esc(f.source || '')} · 用过 ${f.hits ?? 0} 次
+        </div>
+      </td>
+      <td style="white-space:nowrap">
+        <button class="act sm ghost" title="这条没记错" onclick="confirmFact(${f.id})">✓</button>
+        <button class="act sm ghost" title="改一下" onclick="correctFact(${f.id})">✎</button>
+        <button class="act sm ghost danger" onclick="delFact(${f.id})">删</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+async function confirmFact(id) {
+  await post(`/api/memory/facts/${id}/confirm`, {});
+  loadFacts(); loadLearning();
+}
+async function correctFact(id) {
+  const oldText = (window.FACT_TEXT || {})[id] || '';
+  const v = prompt('改成什么？', oldText);
+  if (!v || v.trim() === oldText) return;
+  await post(`/api/memory/facts/${id}/correct`, {content:v.trim()});
+  loadFacts(); loadLearning(); loadMemStats();
+}
+async function loadLearning() {
+  try {
+    const r = await api('/api/memory/learning');
+    const s = r.stats || {};
+    $('learning-stats').innerHTML = `
+      <div class="card"><h2>平均把握度</h2><div class="num" style="font-size:22px;font-weight:600">${Number(s.avg_confidence||0).toFixed(2)}</div>
+        <div class="muted">被用到 ${s.total_hits||0} 次</div></div>
+      <div class="card"><h2>改错次数</h2><div class="num" style="font-size:22px;font-weight:600">${s.corrections||0}</div>
+        <div class="muted">作废旧说法 ${s.superseded||0} 条</div></div>
+      <div class="card"><h2>会话摘要</h2><div class="num" style="font-size:22px;font-weight:600">${s.summaries||0}</div>
+        <div class="muted">学到的短句 ${s.phrases||0} 个</div></div>`;
+    $('learning-phrases').innerHTML = r.phrases.length
+      ? r.phrases.map(p => `<div style="padding:5px 0;border-bottom:1px solid #21262d">
+          <span class="tag">${esc(p.text)}</span> <span class="muted">×${p.count}</span></div>`).join('')
+      : '<div class="empty">还没学到口头禅</div>';
+    $('learning-corrections').innerHTML = r.corrections.length
+      ? r.corrections.map(c => `<div style="padding:5px 0;border-bottom:1px solid #21262d;font-size:12px">
+          <span class="muted">${esc(c.before_text||'（旧说法）')}</span> → ${esc(c.after_text||'')}</div>`).join('')
+      : '<div class="empty">还没改错过</div>';
+  } catch(e) { $('learn-msg').textContent = '学习数据加载失败：' + e.message; }
+}
+async function pruneMemory() {
+  if (!confirm('清掉被取代很久的旧说法，和低把握度又没用过的碎片记忆？')) return;
+  const r = await post('/api/memory/prune?days=30', {});
+  toast($('learn-msg'), `清理完成：作废 ${r.removed.superseded_removed} 条、低把握 ${r.removed.low_confidence_removed} 条`);
+  loadFacts(); loadLearning(); loadMemStats();
+}
+async function delFact(id) {
+  if (!confirm('确定删掉这条记忆？')) return;
+  await del(`/api/memory/facts/${id}`);
+  loadFacts(); loadMemStats();
+}
+async function addFact() {
+  const owner = $('new-fact-owner').value.trim(), text = $('new-fact-text').value.trim();
+  if (!owner || !text) return alert('用户ID和内容都要填');
+  const r = await post('/api/memory/facts', {owner, content:text, kind:'fact'});
+  $('new-fact-text').value = '';
+  loadFacts(); loadMemStats();
+  if (!r.ok) alert('这条已经记过了');
+}
+async function loadSessions() {
+  const r = await api('/api/memory/sessions');
+  if (!r.sessions.length) { $('sessions-body').innerHTML = '<tr><td colspan="3" class="empty">还没有会话</td></tr>'; return; }
+  $('sessions-body').innerHTML = r.sessions.map(s => `
+    <tr>
+      <td><a href="#" onclick="showSession('${esc(s.session)}');return false">${esc(s.session)}</a></td>
+      <td class="num">${s.c}</td>
+      <td><button class="act sm ghost danger" onclick="clearSession('${esc(s.session)}')">清空</button></td>
+    </tr>`).join('');
+}
+async function showSession(session) {
+  const r = await api(`/api/memory/messages?session=${encodeURIComponent(session)}`);
+  $('session-view').innerHTML = `<div class="muted" style="margin-bottom:6px">${esc(session)} 最近 ${r.messages.length} 条</div>` +
+    r.messages.slice(-40).map(m => `
+      <div class="msg ${m.role==='assistant'?'':''}" style="background:${m.role==='assistant'?'#1c2128':'#12261a'};border:1px solid var(--border)">
+        <span class="tag ${m.role==='assistant'?'b':'g'}">${m.role==='assistant'?'大肥鱼':'用户'}</span>
+        ${esc(m.content)}
+      </div>`).join('');
+}
+async function clearSession(session) {
+  if (!confirm(`确定清空会话 ${session} 的全部对话记录？`)) return;
+  await del(`/api/memory/sessions/${encodeURIComponent(session)}`);
+  loadSessions(); $('session-view').innerHTML='';
+}
+
+/* ---------------- 角色卡 ---------------- */
+let PF_FIELDS = [];
+async function loadCards() {
+  const r = await api('/api/profiles');
+  PF_FIELDS = r.fields;
+  if (!$('profile-form').innerHTML) renderProfileForm();
+  if (!r.cards.length) {
+    $('cards-body').innerHTML = '<tr><td colspan="4" class="empty">还没有角色卡，全局卡可以新建</td></tr>';
+  } else {
+    $('cards-body').innerHTML = r.cards.map(c => {
+      const keys = Object.keys(c.data);
+      const scopeTag = c.scope==='global'?'<span class="tag g">全局</span>':
+                       c.scope==='group'?'<span class="tag b">群</span>':'<span class="tag p">用户</span>';
+      return `<tr>
+        <td>${scopeTag}</td>
+        <td class="num">${esc(c.scope_id||'—')}</td>
+        <td>${keys.length?keys.map(k=>`<span class="tag">${esc(k)}</span>`).join(' '):'<span class="muted">（空）</span>'}</td>
+        <td class="muted num">${new Date(c.updated_at*1000).toLocaleString('zh-CN')}</td>
+      </tr>`;
+    }).join('');
+  }
+}
+function renderProfileForm() {
+  $('profile-form').innerHTML = PF_FIELDS.map(f => {
+    if (f.type === 'list' || f.type === 'text')
+      return `<label>${esc(f.label)}</label><textarea data-pf="${f.key}" data-type="${f.type}"></textarea>
+              <div class="field-desc">${esc(f.hint)}</div>`;
+    if (f.type === 'bool')
+      return `<label>${esc(f.label)}</label>
+              <select data-pf="${f.key}" data-type="bool">
+                <option value="">（继承）</option><option value="true">是</option><option value="false">否</option>
+              </select><div class="field-desc">${esc(f.hint)}</div>`;
+    return `<label>${esc(f.label)}</label>
+            <input type="number" step="0.01" data-pf="${f.key}" data-type="${f.type}" placeholder="（继承）">
+            <div class="field-desc">${esc(f.hint)}</div>`;
+  }).join('');
+}
+async function loadCard() {
+  const scope = $('pf-scope').value, id = $('pf-id').value.trim();
+  const url = scope === 'global' ? '/api/profiles' : `/api/profiles`;
+  const r = await api('/api/profiles');
+  const card = r.cards.find(c => c.scope===scope && String(c.scope_id)===id);
+  const data = card ? card.data : {};
+  document.querySelectorAll('[data-pf]').forEach(el => {
+    const k = el.dataset.pf, v = data[k];
+    if (v === undefined || v === null) { el.value=''; return; }
+    if (el.dataset.type==='list') el.value = Array.isArray(v) ? v.join('\n') : String(v);
+    else if (el.dataset.type==='bool') el.value = String(v);
+    else el.value = v;
+  });
+  $('pf-msg').innerHTML = `<div class="msg ok">${card?'已载入':'这张卡还不存在，填完保存即可新建'}</div>`;
+}
+async function saveCard() {
+  const scope = $('pf-scope').value, id = $('pf-id').value.trim();
+  if (scope!=='global' && !id) return toast($('pf-msg'), 'group / user 必须填 ID', false);
+  const data = {};
+  document.querySelectorAll('[data-pf]').forEach(el => {
+    const k = el.dataset.pf, t = el.dataset.type, raw = el.value;
+    if (raw === '') return;                       // 空 = 不覆盖（继承）
+    if (t === 'list') data[k] = raw.split('\n').map(s=>s.trim()).filter(Boolean);
+    else if (t === 'bool') data[k] = raw === 'true';
+    else if (t === 'num') data[k] = parseFloat(raw);
+    else if (t === 'int') data[k] = parseInt(raw);
+    else data[k] = raw;
+  });
+  try {
+    await post('/api/profiles', {scope, scope_id:id, data});
+    toast($('pf-msg'), '已保存');
+    loadCards();
+  } catch(e) { toast($('pf-msg'), '保存失败：'+e.message, false); }
+}
+async function deleteCard() {
+  const scope = $('pf-scope').value, id = $('pf-id').value.trim();
+  if (!confirm('确定删除这张角色卡？')) return;
+  await del(`/api/profiles/${scope}/${encodeURIComponent(id)}`);
+  toast($('pf-msg'), '已删除');
+  loadCard(); loadCards();
+}
+
+/* ---------------- 权限 ---------------- */
+async function loadPerms() {
+  try {
+    const r = await api('/api/permissions');
+    const g = r.grants || [];
+    if (!g.length) {
+      $('perm-body').innerHTML = '<tr><td colspan="4" class="empty">还没有单独授权</td></tr>';
+    } else {
+      const tagColor = {guest:'', member:'b', admin:'y', owner:'r'};
+      $('perm-body').innerHTML = g.map(x => `
+        <tr>
+          <td class="num">${esc(x.user_id)}</td>
+          <td><span class="tag ${tagColor[x.level]||''}">${esc(x.level)}</span></td>
+          <td class="muted">${esc(x.note||'')}</td>
+          <td><button class="act sm ghost danger" onclick="delPerm('${esc(x.user_id)}')">删</button></td>
+        </tr>`).join('');
+    }
+    $('perm-sys').innerHTML = `
+      <label>默认等级（未授权的人）</label>
+      <select id="sys-default">
+        ${['guest','member','admin','owner'].map(l =>
+          `<option value="${l}" ${r.default_level===l?'selected':''}>${l}</option>`).join('')}
+      </select>
+      <div class="field-desc">改完点下面的按钮保存</div>
+      <label>主人列表（逗号分隔）</label>
+      <input type="text" id="sys-owners" value="${esc((r.owners||[]).join(','))}" placeholder="主人QQ号">
+      <div class="field-desc">主人永远最高权限，可以改权限、看面板</div>
+      <label>可信群（逗号分隔）</label>
+      <input type="text" id="sys-groups" value="${esc((r.trusted_groups||[]).join(','))}" placeholder="群号">
+      <div class="field-desc">这些群的成员默认按 member 起步</div>
+      <label>黑名单用户（逗号分隔）</label>
+      <input type="text" id="sys-blocked" value="${esc((r.blocked_users||[]).join(','))}" placeholder="QQ号">
+      <div class="field-desc">这些用户一律降为 guest</div>
+      <div class="row end" style="margin-top:12px">
+        <button class="act" onclick="savePermSys()">保存系统设置</button>
+      </div>
+      <div id="perm-sys-msg" style="margin-top:10px"></div>`;
+  } catch(e) {
+    $('perm-body').innerHTML = `<tr><td colspan="4" class="empty">${esc(e.message)}</td></tr>`;
+  }
+}
+async function addPerm() {
+  const u = $('perm-user').value.trim(), l = $('perm-level').value;
+  const note = $('perm-note').value.trim();
+  if (!u) return toast($('perm-msg'), '要填 QQ号 / 用户ID', false);
+  try {
+    await post('/api/permissions', {user_id:u, level:l, note});
+    $('perm-user').value = ''; $('perm-note').value = '';
+    toast($('perm-msg'), `已把 ${u} 设为 ${l}`);
+    loadPerms();
+  } catch(e) { toast($('perm-msg'), '授权失败：'+e.message, false); }
+}
+async function delPerm(u) {
+  if (!confirm(`解除 ${u} 的单独授权？`)) return;
+  await del(`/api/permissions/${encodeURIComponent(u)}`);
+  loadPerms();
+}
+async function savePermSys() {
+  const def = $('sys-default').value;
+  const owners = $('sys-owners').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const groups = $('sys-groups').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const blocked = $('sys-blocked').value.split(',').map(s=>s.trim()).filter(Boolean);
+  try {
+    await post('/api/settings', {key:'permissions.default', value:def});
+    await post('/api/settings', {key:'permissions.owners', value:owners});
+    await post('/api/settings', {key:'permissions.trusted_groups', value:groups});
+    await post('/api/settings', {key:'permissions.blocked_users', value:blocked});
+    toast($('perm-sys-msg'), '已保存');
+  } catch(e) { toast($('perm-sys-msg'), '保存失败：'+e.message, false); }
+}
+
+/* ---------------- 表情包 ---------------- */
+let STICKERS = [];
+async function loadStickers() {
+  try {
+    const tag = encodeURIComponent($('stk-tag-filter').value.trim());
+    const kw = encodeURIComponent($('stk-kw').value.trim());
+    const r = await api(`/api/stickers?tag=${tag}&keyword=${kw}`);
+    STICKERS = r.stickers;
+    $('sticker-stats').textContent =
+      `共 ${r.stats.stickers} 张 · 见过 ${r.stats.seen} 个 · ${r.stats.tags} 个标签`;
+    if (!STICKERS.length) {
+      $('sticker-grid').innerHTML = '<div class="empty">还没有收藏的表情包<br>群里发几个表情包就会自动收</div>';
+    } else {
+      $('sticker-grid').innerHTML = '<div class="stk-grid">' + STICKERS.map(s => `
+        <div class="stk-item" onclick="editSticker(${s.id})">
+          <img src="/api/stickers/file/${s.id}" loading="lazy" alt="">
+          <div class="t">${esc(s.tags.join(' ')) || esc(s.desc) || '无标签'}</div>
+        </div>`).join('') + '</div>';
+    }
+    // 标签云
+    const tags = r.tags || [];
+    $('tag-cloud').innerHTML = tags.map(t =>
+      `<span class="tag b" onclick="filterTag('${esc(t.tag)}')" ondblclick="delTag('${esc(t.tag)}')"
+         title="点击过滤，双击删除">${esc(t.tag)} ${t.count?`<span style="opacity:.6">${t.count}</span>`:''}</span>`
+    ).join('') || '<div class="empty">还没有标签</div>';
+    // 配置
+    const s = await api('/api/settings');
+    const set = s.settings || {};
+    if (document.activeElement !== $('stk-auto')) $('stk-auto').value = set['sticker.auto_save_rate'] ?? 0.35;
+    if (document.activeElement !== $('stk-send')) $('stk-send').value = set['sticker.send_rate'] ?? 0.12;
+    if (document.activeElement !== $('stk-norepeat')) $('stk-norepeat').value = set['sticker.no_repeat_seconds'] ?? 300;
+  } catch(e) {
+    $('sticker-grid').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+  }
+}
+function filterTag(tag) {
+  $('stk-tag-filter').value = tag;
+  loadStickers();
+}
+async function delTag(tag) {
+  if (!confirm(`删除标签「${tag}」？所有表情包上的这个标签也会摘掉。`)) return;
+  await del(`/api/stickers/tags/${encodeURIComponent(tag)}`);
+  loadStickers();
+}
+async function addTag() {
+  const t = $('new-tag').value.trim();
+  if (!t) return;
+  await post('/api/stickers/tags', {tag:t});
+  $('new-tag').value = '';
+  loadStickers();
+}
+async function saveStickerCfg() {
+  try {
+    await post('/api/settings', {key:'sticker.auto_save_rate', value: parseFloat($('stk-auto').value)});
+    await post('/api/settings', {key:'sticker.send_rate', value: parseFloat($('stk-send').value)});
+    await post('/api/settings', {key:'sticker.no_repeat_seconds', value: parseFloat($('stk-norepeat').value)});
+    toast($('stk-msg'), '已保存');
+  } catch(e) { toast($('stk-msg'), '保存失败：'+e.message, false); }
+}
+function editSticker(id) {
+  const s = STICKERS.find(x => x.id === id);
+  if (!s) return;
+  const tags = s.tags.join('、');
+  const desc = s.desc || '';
+  const inp = `
+    <div class="modal on" id="stk-modal" onclick="if(event.target===this)closeStickerModal()">
+      <div class="box">
+        <h2 style="margin-bottom:12px">编辑表情包</h2>
+        <img src="/api/stickers/file/${id}">
+        <label>标签（逗号分隔，用于按情绪检索）</label>
+        <input type="text" id="ed-tags" value="${esc(tags)}" placeholder="开心, 搞笑, 无语">
+        <label>描述 / 含义</label>
+        <input type="text" id="ed-desc" value="${esc(desc)}" placeholder="这张图是什么意思">
+        <label>主导情绪</label>
+        <select id="ed-mood">
+          ${['','happy','funny','speechless','angry','sad','cool','confused','sleepy','shy']
+            .map(m=>`<option value="${m}" ${s.mood===m?'selected':''}>${m||'（不指定）'}</option>`).join('')}
+        </select>
+        <div class="row end" style="margin-top:14px">
+          <button class="act ghost danger" onclick="delSticker(${id})">删除</button>
+          <button class="act ghost" onclick="closeStickerModal()">取消</button>
+          <button class="act" onclick="saveSticker(${id})">保存</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.insertAdjacentHTML('beforeend', inp);
+}
+function closeStickerModal() {
+  const m = $('stk-modal');
+  if (m) m.remove();
+}
+async function saveSticker(id) {
+  const tags = $('ed-tags').value.split(/[,，、\s]+/).map(s=>s.trim()).filter(Boolean);
+  await post(`/api/stickers/${id}`, {tags, desc:$('ed-desc').value, mood:$('ed-mood').value});
+  closeStickerModal();
+  loadStickers();
+}
+async function delSticker(id) {
+  if (!confirm('删除这张表情包？')) return;
+  await del(`/api/stickers/${id}`);
+  closeStickerModal();
+  loadStickers();
+}
+
+/* ---------------- 热度 ---------------- */
+async function loadHeat() {
+  const r = await api('/api/heat');
+  if (!r.heat.length) { $('heat-body').innerHTML = '<tr><td colspan="5" class="empty">还没有热度数据</td></tr>'; return; }
+  $('heat-body').innerHTML = r.heat.map(h => `
+    <tr>
+      <td class="num">${esc(h.session)}</td>
+      <td><span class="tag ${h.level>0.7?'r':h.level>0.4?'y':'g'}">${esc(h.label)}</span></td>
+      <td><div class="bar"><i style="width:${(h.level*100).toFixed(0)}%;background:${h.level>0.7?'var(--red)':h.level>0.4?'var(--yellow)':'var(--green)'}"></i></div>
+          <div class="muted num" style="font-size:11px">${(h.level*100).toFixed(0)}%</div></td>
+      <td class="num">${h.raw}</td>
+      <td><button class="act sm ghost danger" onclick="resetHeat('${esc(h.session)}')">清零</button></td>
+    </tr>`).join('');
+}
+async function resetHeat(session) {
+  await del(`/api/heat/${encodeURIComponent(session)}`);
+  loadHeat();
+}
+
+/* ---------------- 主动发言 ---------------- */
+let PR_FIELDS = [
+  ['proactive.enabled','启用主动发言','bool'],
+  ['proactive.idle_minutes','空闲多久才冒泡（分钟）','num'],
+  ['proactive.max_per_day','每天最多主动说几次','num'],
+  ['proactive.min_gap_minutes','两次主动发言最小间隔（分钟）','num'],
+  ['proactive.max_unanswered','连发几条没人回就停','num'],
+  ['proactive.cooldown_minutes','闭嘴后冷却（分钟）','num'],
+  ['proactive.check_interval','检查间隔（秒）','num'],
+  ['proactive.heat_threshold','热度门槛（低于此值不主动）','num'],
+];
+async function loadProactive() {
+  const r = await api('/api/proactive');
+  const c = r.config;
+  if (!$('proactive-form').innerHTML) {
+    $('proactive-form').innerHTML = PR_FIELDS.map(([k,l,t]) => {
+      if (t==='bool') return `<label>${esc(l)}</label>
+        <select data-pr="${k}"><option value="true">开启</option><option value="false">关闭</option></select>`;
+      return `<label>${esc(l)}</label><input type="number" step="1" data-pr="${k}">`;
+    }).join('') + `<label>主动发言的群（逗号分隔）</label><input type="text" data-pr="__groups" placeholder="例如 123456,789012">`;
+  }
+  document.querySelectorAll('[data-pr]').forEach(el => {
+    const k = el.dataset.pr;
+    if (k==='__groups') { el.value = (c.groups||[]).join(','); return; }
+    el.value = c[k.split('.')[1]] ?? '';
+  });
+  const st = r.states;
+  if (!st.length) { $('proactive-body').innerHTML = '<tr><td colspan="5" class="empty">还没有会话状态</td></tr>'; return; }
+  $('proactive-body').innerHTML = st.map(s => {
+    const streak = s.pending_streak;
+    const streakTag = streak>=c.max_unanswered ? '<span class="tag r">已达上限</span>' :
+                      streak>0 ? `<span class="tag y">${streak} 次没人回</span>` : '<span class="tag g">正常</span>';
+    const cd = s.cooldown_left_min>0 ? `<span class="tag r">${s.cooldown_left_min.toFixed(0)} 分钟</span>` : '<span class="muted">—</span>';
+    return `<tr>
+      <td class="num">${esc(s.session)}</td>
+      <td>${streakTag}</td>
+      <td>${cd}</td>
+      <td class="muted">${esc(s.reason||'')}</td>
+      <td><button class="act sm ghost" onclick="resetStreak('${esc(s.session)}')">解除</button></td>
+    </tr>`;
+  }).join('');
+}
+async function saveProactive() {
+  const groups = document.querySelector('[data-pr="__groups"]').value.split(',').map(s=>s.trim()).filter(Boolean);
+  try {
+    for (const el of document.querySelectorAll('[data-pr]')) {
+      const k = el.dataset.pr;
+      if (k==='__groups') continue;
+      if (el.value==='') continue;
+      const v = el.tagName==='SELECT' ? el.value==='true' : parseFloat(el.value);
+      await post('/api/proactive/config', {key:k, value:v});
+    }
+    // 群列表单独存
+    await post('/api/proactive/config', {key:'proactive.groups', value:groups});
+    toast($('pr-msg'), '已保存');
+    loadProactive();
+  } catch(e) { toast($('pr-msg'), '保存失败：'+e.message, false); }
+}
+async function resetStreak(session) {
+  await post('/api/proactive/reset', {session});
+  loadProactive();
+}
+
+/* ---------------- 模型管理 ---------------- */
+async function loadModels() {
+  try {
+    const r = await api('/api/models');
+    $('model-active-hint').textContent = '当前：' + r.active;
+    const sel = $('model-select');
+    sel.innerHTML = r.models.map(m =>
+      `<option value="${esc(m.name)}" ${m.active?'selected':''}>${esc(m.name)}（${esc(m.model)}）</option>`).join('');
+    if (!r.models.length) {
+      $('model-body').innerHTML = '<tr><td colspan="4" class="empty">还没有模型，去添加或扫描</td></tr>';
+      return;
+    }
+    $('model-body').innerHTML = r.models.map(m => {
+      const tags = [];
+      if (m.active) tags.push('<span class="tag g">★当前</span>');
+      if (m.vision) tags.push('<span class="tag b">👁视觉</span>');
+      if (m.local) tags.push('<span class="tag p">🖥本地</span>');
+      return `<tr>
+        <td><b>${esc(m.name)}</b></td>
+        <td class="muted">${esc(m.model)}</td>
+        <td>${tags.join(' ') || '<span class="muted">—</span>'}</td>
+        <td>${r.models.length>1?`<button class="act sm ghost danger" onclick="removeModel('${esc(m.name)}')">删</button>`:''}</td>
+      </tr>`;
+    }).join('');
+  } catch(e) { $('model-active-hint').textContent = '加载失败：' + esc(e.message); }
+}
+async function switchModel() {
+  const name = $('model-select').value;
+  try {
+    const r = await post('/api/models', {action:'switch', name});
+    toast($('model-msg'), '已切换到 ' + r.active);
+    loadModels(); loadStatus();
+  } catch(e) { toast($('model-msg'), '切换失败：'+e.message, false); }
+}
+async function scanOllama() {
+  try {
+    const r = await post('/api/models', {action:'scan'});
+    toast($('model-msg'), r.added.length ? ('已并入：' + r.added.join(', ')) : '没发现新的 Ollama 模型（确认 Ollama 在跑）');
+    loadModels();
+  } catch(e) { toast($('model-msg'), '扫描失败：'+e.message, false); }
+}
+async function addModel() {
+  const name = $('new-model-name').value.trim();
+  const api_base = $('new-model-base').value.trim();
+  const model = $('new-model-id').value.trim();
+  const vision = $('new-model-vision').checked;
+  if (!name || !api_base || !model) return toast($('add-model-msg'), '名字/地址/模型ID 都要填', false);
+  try {
+    await post('/api/models', {action:'add', name, api_base, model, vision});
+    toast($('add-model-msg'), '已添加 ' + name);
+    $('new-model-name').value=''; $('new-model-base').value=''; $('new-model-id').value=''; $('new-model-vision').checked=false;
+    loadModels();
+  } catch(e) { toast($('add-model-msg'), '添加失败：'+e.message, false); }
+}
+async function removeModel(name) {
+  if (!confirm(`删除模型 ${name}？`)) return;
+  try {
+    await post('/api/models', {action:'remove', name});
+    toast($('model-msg'), '已删除 ' + name);
+    loadModels(); loadStatus();
+  } catch(e) { toast($('model-msg'), '删除失败：'+e.message, false); }
+}
+
+/* ---------------- 自主写代码 / 工作空间 ---------------- */
+async function loadWorkspaces() {
+  try {
+    const r = await api('/api/workspaces');
+    if (!r.workspaces.length) {
+      $('ws-body').innerHTML = '<tr><td colspan="3" class="empty">还没有工作空间，上面的表单建一个</td></tr>';
+    } else {
+      $('ws-body').innerHTML = r.workspaces.map(w => `
+        <tr>
+          <td><a href="#" onclick="viewWorkspace('${esc(w.name)}');return false">@${esc(w.name)}</a></td>
+          <td class="num">${w.files}</td>
+          <td><button class="act sm ghost danger" onclick="delWorkspace('${esc(w.name)}')">删</button></td>
+        </tr>`).join('');
+    }
+  } catch(e) { $('ws-body').innerHTML = `<tr><td colspan="3" class="empty">${esc(e.message)}</td></tr>`; }
+}
+async function createWorkspace() {
+  const name = $('ws-name').value.trim();
+  const task = $('ws-task').value.trim();
+  if (!name) return toast($('ws-msg'), '工作空间名字要填', false);
+  try {
+    const r = await post('/api/workspaces', {name, task});
+    if (r.started) {
+      toast($('ws-msg'), `已开工！进度写进 @${r.name}/_runs，下面点名字看日志`);
+      startWsRefresh(r.name);
+    } else {
+      toast($('ws-msg'), '已创建工作空间 @' + r.name);
+    }
+    $('ws-name').value=''; $('ws-task').value='';
+    loadWorkspaces();
+  } catch(e) { toast($('ws-msg'), '失败：'+e.message, false); }
+}
+async function delWorkspace(name) {
+  if (!confirm(`删除工作空间 @${name}？里面的文件会全删。`)) return;
+  try {
+    await del(`/api/workspaces/${encodeURIComponent(name)}`);
+    loadWorkspaces();
+    if ($('ws-view-name').textContent === '@'+name) { $('ws-files').innerHTML=''; $('ws-log').textContent=''; }
+  } catch(e) { alert('删除失败：'+e.message); }
+}
+async function viewWorkspace(name) {
+  $('ws-view-name').textContent = '@' + name;
+  try {
+    const r = await api(`/api/workspaces/${encodeURIComponent(name)}/tree`);
+    $('ws-files').innerHTML = r.files.length
+      ? '<div class="scroll">' + r.files.map(f =>
+          `<div class="muted" style="padding:3px 0;border-bottom:1px solid #21262d">📄 ${esc(f.path)} <span class="num">${f.size}</span></div>`).join('') + '</div>'
+      : '<div class="empty">空工作空间</div>';
+    $('ws-log').textContent = r.log || '（还没有运行记录）';
+  } catch(e) {
+    $('ws-files').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+  }
+}
+function startWsRefresh(name) {
+  if (WS_REFRESH) clearInterval(WS_REFRESH);
+  viewWorkspace(name);
+  WS_REFRESH = setInterval(() => {
+    if ($('ws-view-name').textContent === '@'+name) viewWorkspace(name);
+  }, 4000);
+}
+
+/* ---------------- 启动 ---------------- */
+function bootApp() {
+  BOOTED = true;
+  loadStatus();
+  loadCards();
+  setInterval(loadStatus, 15000);
+}
+async function boot() {
+  let needLogin = false;
+  try {
+    const r = await fetch('/api/auth/status');
+    if (r.ok) {
+      const s = await r.json();
+      needLogin = !!s.enabled && !s.authenticated;
+      if (s.enabled && s.authenticated) $('logout-btn').style.display = 'inline-block';
+    }
+  } catch(e) { /* 兼容还没接鉴权的旧后端 */ }
+  if (needLogin) { showLogin(); $('statusbar').textContent = '需要登录'; return; }
+  bootApp();
+}
+boot();
+</script>
+</body>
+</html>

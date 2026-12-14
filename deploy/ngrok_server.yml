@@ -1,0 +1,11 @@
+version: "2"
+
+# 把下面整段换成你在 ngrok.yml 里已有的 authtoken
+# （你本机 C:\Users\24979\Desktop\ngrok-v3-stable-windows-amd64\...\ngrok.yml 第 7 行就是）
+authtoken: REPLACE_WITH_YOUR_NGROK_AUTHTOKEN
+
+# 定义一条 SSH 隧道：把本机 22 端口（OpenSSH）反穿透到公网
+tunnels:
+  ssh:
+    proto: tcp
+    addr: 22

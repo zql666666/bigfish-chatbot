@@ -1,0 +1,58 @@
+# ------------------------------------------------------------------
+# 大肥鱼 .gitignore
+# 原则：只进源码、文档、模板；运行时数据 / 密钥 / 大二进制一律不进
+# ------------------------------------------------------------------
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.coverage
+
+# ---- 运行时数据（SQLite、媒体缓存、工作空间、面板密码散列）----
+data/
+*.db
+*.db-journal
+*.sqlite3
+
+# ---- 本机配置：含真实模型 api_key，用 config.example.yaml 做模板 ----
+config.yaml
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# ---- QQ 网关：2.7 GB 第三方二进制/运行时，自己装 ----
+napcat/
+
+# ---- WorkBuddy 本地工作区元数据（历史日志里含服务器凭据）----
+.workbuddy/
+
+# ---- 第三方安装包（二进制，体积大，按需自行下载）----
+*.zip
+*.7z
+*.msi
+*.exe
+
+# ---- 日志 / 备份 / 临时 ----
+logs/                       # 守护进程按天日志（guard_YYYY-MM-DD.log）
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+~$*
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,37 @@
+================================================================
+  大肥鱼 · 云电脑「开门」命令（只需做这一次）
+================================================================
+
+【在哪做】
+  云电脑桌面（云厂商控制台的 VNC / 远程连接，或你自己的 RDP 都行）
+
+【怎么做】
+  1. 按 Win + R 打开「运行」
+  2. 把下面这一整行复制粘贴进去，回车
+  3. 会弹出一个黑色窗口，标题是
+     "BigFatFish Mailbox - KEEP THIS WINDOW OPEN"
+     —— 保持它开着，别关。之后就再也不用管云电脑了。
+
+【这一行命令】
+
+powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12;$p=Join-Path $env:TEMP 'bf_mailbox.bat';Invoke-WebRequest -UseBasicParsing 'https://ntfy.sh/file/QjPF0iCBOgBQ.txt' -OutFile $p;Start-Process $p"
+
+【如果 Win+R 提示命令太长】
+  先按 Win+R 输入 cmd 回车，在黑色 CMD 窗口里粘贴上面那一行再回车。
+  （或打开「Windows PowerShell」窗口粘贴，效果一样。）
+
+【它做了什么】
+  · 从 ntfy 下载一个 14 KB 的自包含脚本到临时目录
+  · 启动一个纯「出站」监听：不需要公网端口、不需要向日葵、不需要装任何软件
+  · 立刻向本地回报上线状态；之后本地可远程推代码、启服务、取回 QQ 登录二维码
+  · 不改动云端任何现有文件，也不会覆盖 config.yaml
+
+【注意】
+  · 下载链接有效期约 3 小时（附件会自动过期）。过期了让本地重新发布一条即可。
+  · 黑窗口关掉 = 通道断开。想断开 RDP 就选「断开连接」，别点「注销」。
+  · 这条通道带有共享口令，部署完成后建议在控制台轮换一次。
+
+================================================================
+  本地这边：云电脑上线后运行  python deploy/takeover.py
+  会自动推全部源码 → 启动 NapCat + 大肥鱼 → 取回二维码
+================================================================

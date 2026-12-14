@@ -1,0 +1,30 @@
+# 大肥鱼 systemd 单元（WSL / Linux 服务器用）
+# 用法：
+#   sudo cp bigfish.service /etc/systemd/system/
+#   sudo nano /etc/systemd/system/bigfish.service   # 改 WorkingDirectory / ExecStart / User
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now bigfish
+# 查看：journalctl -u bigfish -f
+
+[Unit]
+Description=大肥鱼 BigFatFish Bot
+After=network.target
+
+[Service]
+Type=simple
+# ↓↓↓ 改成你的实际路径与用户 ↓↓↓
+WorkingDirectory=/opt/bigfish
+ExecStart=/usr/bin/python3 /opt/bigfish/main.py
+User=youruser
+# 24h 待机：异常退出后自动重启。systemd 自带启动频率限制（默认 10s 内
+# 失败 5 次就进入 failed 并停止），这里放宽为 5 分钟内允许 10 次失败再放弃，
+# 避免偶发崩溃被误判停机；真正持续崩溃时才会停下等人来修。
+Restart=always
+RestartSec=5
+StartLimitIntervalSec=300
+StartLimitBurst=10
+# 可选：连本机 Ollama 需访问宿主机端口时
+# Environment=OLLAMA_HOST=127.0.0.1:11434
+
+[Install]
+WantedBy=multi-user.target
